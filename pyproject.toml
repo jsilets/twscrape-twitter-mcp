@@ -40,7 +40,7 @@ classifiers = [
 # only updates the dev extra below. The twscrape-watch workflow files the issue
 # instead.
 dependencies = [
-  "twscrape==0.21.0",
+  "twscrape==0.21.1",
   "fastmcp>=3.4.2,<5",
   "uvicorn>=0.30",
   "websockets>=15",
