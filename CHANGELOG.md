@@ -6,6 +6,20 @@ semantic-ish versioning while in `0.x`.
 
 ## [Unreleased]
 
+## [0.1.7]
+
+### Changed
+- Bumped pinned `twscrape` to `0.21.1`. This release fixes
+  `XClIdParseError: Signing script not found`, which occurs when X serves an
+  account its new x-web build. It marks an account inactive when X no longer
+  accepts its session, until `twscrape reactivate`. Before this, twscrape
+  retried the account every 15 minutes. It also releases an account lock at the
+  correct time. Before this, a lock could stay until midnight UTC. Verified
+  with unit tests and a live `smoke` read.
+- Dependabot now opens the `twscrape` bump PR and checks daily. The
+  `twscrape-watch` workflow opens an issue only when a release has no open
+  Dependabot PR.
+
 ## [0.1.6]
 
 ### Added

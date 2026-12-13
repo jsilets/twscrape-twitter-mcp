@@ -28,14 +28,14 @@ Tests are network-free. `twscrape-twitter-mcp smoke` does a live read (needs aut
 
 ## Bumping twscrape
 
-A stale pin is how scrapers rot, so this is the main maintenance job. The `twscrape-watch`
-workflow checks PyPI daily and opens an issue when a new release lands. Dependabot does not
-do this: its pip ecosystem skips `[project]` dependencies and only bumps the `dev` extra.
-For each release:
+A stale pin is how scrapers rot, so this is the main maintenance job. Dependabot checks
+daily and opens a PR that bumps the pin. The `twscrape-watch` workflow is the backup: it
+checks PyPI daily and opens an issue when a release has no open Dependabot PR. The
+Dependabot PR changes only the pin, so you must finish it. For each release:
 
 1. Read the [release notes](https://github.com/vladkens/twscrape/releases). A patch is low risk. A minor can change twscrape's Python API, so skim its "Breaking Changes" for anything `server.py` calls.
 2. Run `ruff check . && pytest -q && twscrape-twitter-mcp smoke`.
-3. If green, update the pin and `version` in `pyproject.toml`, add a `CHANGELOG.md` entry, merge.
+3. If green, update the pin and `version` in `pyproject.toml`, update `version` in `server.json` and `__version__` in `src/twscrape_twitter_mcp/__init__.py`, add a `CHANGELOG.md` entry, merge.
 
 ## PRs and releases
 

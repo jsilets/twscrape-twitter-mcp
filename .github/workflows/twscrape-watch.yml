@@ -1,9 +1,9 @@
 name: twscrape-watch
 
-# The twscrape pin lives in [project] dependencies, which Dependabot's pip
-# ecosystem does not update: it only touches the [project.optional-dependencies]
-# dev extra. twscrape ships the X-compatibility fixes, so a missed release means
-# every read breaks. This job is the notification Dependabot never sends.
+# Dependabot opens the PR that bumps the twscrape pin. twscrape ships the
+# X-compatibility fixes, so a missed release means every read breaks. This job
+# is the backup: it opens an issue when a release has no open Dependabot PR and
+# no open issue.
 
 on:
   schedule:
@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 jobs:
   check:
@@ -32,6 +33,11 @@ jobs:
           LATEST: ${{ steps.check.outputs.latest }}
         run: |
           title="Bump twscrape to $LATEST"
+          if gh pr list --state open --search "twscrape in:title" --json title \
+              --jq '.[].title' | grep -qxE ".*bump twscrape from .* to $LATEST"; then
+            echo "Dependabot PR already open for twscrape $LATEST"
+            exit 0
+          fi
           if gh issue list --state open --search "$title in:title" --json title \
               --jq '.[].title' | grep -qxF "$title"; then
             echo "Issue already open: $title"

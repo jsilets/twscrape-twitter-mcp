@@ -1,6 +1,6 @@
 [project]
 name = "twscrape-twitter-mcp"
-version = "0.1.6"
+version = "0.1.7"
 description = "Read-optimized MCP server for Twitter/X, wrapping twscrape. BYO cookies, multi-account pool, agent-friendly tools."
 readme = "README.md"
 license = { text = "MIT" }
@@ -36,11 +36,10 @@ classifiers = [
 # (GraphQL endpoints, x-client-transaction-id signing, TLS impersonation).
 # When X breaks it, bump this pin, run the unit tests + `smoke` locally, then
 # release. See CONTRIBUTING.md ("Bumping twscrape") for the ritual. Dependabot
-# does not watch this pin: its pip ecosystem skips [project] dependencies and
-# only updates the dev extra below. The twscrape-watch workflow files the issue
-# instead.
+# opens the PR that bumps this pin. The twscrape-watch workflow is the backup:
+# it files an issue when a release has no Dependabot PR.
 dependencies = [
-  "twscrape==0.21.0",
+  "twscrape==0.21.1",
   "fastmcp>=3.4.2,<5",
   "uvicorn>=0.30",
   "websockets>=15",
@@ -72,6 +71,7 @@ packages = ["src/twscrape_twitter_mcp"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
