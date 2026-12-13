@@ -1,14 +1,14 @@
 version: 2
 updates:
-  # This covers the `dev` extra (ruff, pytest) only. Dependabot's pip ecosystem
-  # does not update [project] dependencies in a PEP 621 pyproject.toml, so it
-  # never sees the twscrape pin, which is the one that matters. The
-  # twscrape-watch workflow opens an issue for those releases instead. See
-  # CONTRIBUTING.md -> "Bumping twscrape".
+  # This covers the twscrape pin in [project] dependencies and the `dev` extra
+  # (ruff, pytest). The twscrape pin is the one that matters, so this runs
+  # daily. A twscrape PR changes only the pin: finish it with the steps in
+  # CONTRIBUTING.md -> "Bumping twscrape". The twscrape-watch workflow is the
+  # backup for a release that gets no PR.
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
     labels:
       - dependencies
     commit-message:
