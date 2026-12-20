@@ -8,9 +8,13 @@ on:
   push:
     tags:
       - "v*"
+  # Run by hand to republish the current server.json to the MCP registry
+  # without a PyPI release. Only the registry job runs.
+  workflow_dispatch:
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +47,7 @@ jobs:
     # Publish server.json to the official MCP registry after PyPI has the
     # release. The registry checks the PyPI package, so this runs after publish.
     needs: publish
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write   # GitHub OIDC login to the MCP registry
@@ -52,6 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check server.json version matches the tag
+        if: github.event_name == 'push'
         run: |
           tag="${GITHUB_REF_NAME#v}"
           ver="$(jq -r .version server.json)"
