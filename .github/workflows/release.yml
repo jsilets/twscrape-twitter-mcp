@@ -2,6 +2,7 @@ name: release
 
 # Publish to PyPI via Trusted Publishing (OIDC) on a version tag.
 # No tokens stored: PyPI verifies this repo + workflow + environment.
+# Then publish server.json to the official MCP registry (GitHub OIDC, no tokens).
 # Release flow: bump version in pyproject.toml -> commit -> tag vX.Y.Z -> push tag.
 on:
   push:
@@ -37,3 +38,52 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  registry:
+    # Publish server.json to the official MCP registry after PyPI has the
+    # release. The registry checks the PyPI package, so this runs after publish.
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # GitHub OIDC login to the MCP registry
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check server.json version matches the tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver="$(jq -r .version server.json)"
+          pkg="$(jq -r '.packages[0].version' server.json)"
+          if [ "$tag" != "$ver" ] || [ "$tag" != "$pkg" ]; then
+            echo "tag $tag, server.json version $ver, package version $pkg"
+            exit 1
+          fi
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Wait for the PyPI release
+        timeout-minutes: 10
+        run: |
+          ver="$(jq -r .version server.json)"
+          until curl --fail --silent --output /dev/null "https://pypi.org/pypi/twscrape-twitter-mcp/$ver/json"; do
+            echo "waiting for twscrape-twitter-mcp $ver on PyPI"
+            sleep 15
+          done
+      - name: Publish to the MCP registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
