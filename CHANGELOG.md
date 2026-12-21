@@ -6,6 +6,13 @@ semantic-ish versioning while in `0.x`.
 
 ## [Unreleased]
 
+### Fixed
+- Tools no longer report every `XClIdParseError` as a Cloudflare challenge page.
+  twscrape raises this error in 8 places, and only 1 of them is a Cloudflare
+  challenge. The others mean that X changed its web build. The error message now
+  includes the twscrape text. It suggests a new network only for a Cloudflare
+  challenge, and a newer twscrape release for the other causes (#57).
+
 ## [0.1.7]
 
 ### Changed
