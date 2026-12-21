@@ -50,8 +50,10 @@ def _guard(
     twscrape raises on operational failures (no account available, rate-limit,
     expired session, network), and bad input raises ValueError from `_parse_id`.
     Since twscrape 0.21.0 it also raises ParseError when X returns an object it
-    cannot parse, and XClIdParseError on a Cloudflare challenge page, where older
-    releases returned None. A raised exception would reach the agent as an opaque
+    cannot parse, and XClIdParseError when it cannot build the request signature,
+    where older releases returned None. XClIdParseError covers a Cloudflare
+    challenge page and also a change in X's web build, so its message is passed
+    through to tell the two apart. A raised exception would reach the agent as an opaque
     error, so every tool funnels through here and returns readable markdown with
     `isError` set.
     """
@@ -70,12 +72,13 @@ def _guard(
                 ),
                 is_error=True,
             )
-        except XClIdParseError:
+        except XClIdParseError as e:
+            if "cloudflare" in str(e).lower():
+                hint = "Retry later, or use a different network or proxy."
+            else:
+                hint = "X may have changed its web app; a newer twscrape release may be needed."
             return ToolResult(
-                content=(
-                    "X served a Cloudflare challenge page instead of data. Retry later, "
-                    "or use a different network or proxy."
-                ),
+                content=f"Could not prepare the X request signature: {e}. {hint}",
                 is_error=True,
             )
         except Exception:

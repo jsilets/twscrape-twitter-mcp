@@ -66,8 +66,27 @@ def test_guard_reports_cloudflare_challenge():
 
     @server._guard
     async def boom():
-        raise XClIdParseError("challenge")
+        raise XClIdParseError("Cloudflare challenge page served instead of X web app")
 
     out = asyncio.run(boom())
     assert out.is_error is True
-    assert "Cloudflare challenge" in out.content[0].text
+    text = out.content[0].text
+    assert "Cloudflare challenge page served instead of X web app" in text
+    assert "different network or proxy" in text
+    assert "newer twscrape" not in text
+
+
+def test_guard_reports_x_web_build_change():
+    from twscrape import XClIdParseError
+
+    @server._guard
+    async def boom():
+        raise XClIdParseError("Signing script not found (assets: 1 loaded, 1 failed)")
+
+    out = asyncio.run(boom())
+    assert out.is_error is True
+    text = out.content[0].text
+    assert "Signing script not found (assets: 1 loaded, 1 failed)" in text
+    assert "newer twscrape" in text
+    assert "Cloudflare" not in text
+    assert "proxy" not in text
