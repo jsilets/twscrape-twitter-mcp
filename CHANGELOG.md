@@ -6,6 +6,8 @@ semantic-ish versioning while in `0.x`.
 
 ## [Unreleased]
 
+## [0.1.8]
+
 ### Fixed
 - Tools no longer report every `XClIdParseError` as a Cloudflare challenge page.
   twscrape raises this error in 8 places, and only 1 of them is a Cloudflare
