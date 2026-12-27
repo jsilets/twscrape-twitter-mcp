@@ -6,6 +6,16 @@ semantic-ish versioning while in `0.x`.
 
 ## [Unreleased]
 
+## [0.1.9]
+
+### Changed
+- Bumped twscrape from 0.21.1 to 0.22.0. It fixes requests that failed with an
+  empty 404 in about 1 X session in 10. It also fixes signing when X links a
+  script bundle with a tilde in its URL. It stops using accounts that X restricts
+  to read-only mode for search and list timelines.
+- twscrape 0.22.0 migrates the accounts database to schema v5. twscrape 0.21.1
+  cannot read a v5 database, so upgrade every server that shares the database.
+
 ## [0.1.8]
 
 ### Fixed
