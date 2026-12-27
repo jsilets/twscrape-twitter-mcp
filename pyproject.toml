@@ -1,6 +1,6 @@
 [project]
 name = "twscrape-twitter-mcp"
-version = "0.1.8"
+version = "0.1.9"
 description = "Read-optimized MCP server for Twitter/X, wrapping twscrape. BYO cookies, multi-account pool, agent-friendly tools."
 readme = "README.md"
 license = { text = "MIT" }
@@ -39,7 +39,7 @@ classifiers = [
 # opens the PR that bumps this pin. The twscrape-watch workflow is the backup:
 # it files an issue when a release has no Dependabot PR.
 dependencies = [
-  "twscrape==0.21.1",
+  "twscrape==0.22.0",
   "fastmcp>=3.4.2,<5",
   "uvicorn>=0.30",
   "websockets>=15",
